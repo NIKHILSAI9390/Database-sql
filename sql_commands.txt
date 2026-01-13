@@ -1,0 +1,83 @@
+1) SELECT Sub.CategoryName 
+FROM Books B, Subjects Sub, Supplier Sup 
+WHERE B.SupplierID = Sup.SupplierID AND B.SubjectID = Sub.SubjectID AND Sup.CompanyName = 'supplier2';
+
+2) SELECT B.Title, B.UnitPrice FROM Books B, Supplier Sup 
+WHERE B.SupplierID = Sup.SupplierID AND B.UnitPrice = (SELECT MAX(B1.UnitPrice) FROM Books B1, Supplier Sup2 WHERE B1.SupplierID = Sup2.SupplierID AND B1.UnitPrice AND Sup2.CompanyName = "Supplier3");
+
+3) SELECT Distinct B.Title 
+FROM Books B, Orders O, Order_details OD, Customer C 
+WHERE B.BookID = OD.BookID AND OD.OrderID = O.OrderID AND O.CustomerID = C.CustomerID AND C.LastName = 'lastname1' AND C.FirstName = 'firstname1';
+
+4) SELECT B.Title FROM Books B WHERE B.Quantity > 10;
+
+5) SELECT SUM(OD.Quantity * B.UnitPrice) AS TotalAmount
+FROM Order_details OD
+JOIN Books B ON OD.BookID = B.BookID
+JOIN Orders O ON O.OrderID = OD.OrderID
+JOIN Customer C ON C.CustomerID = O.CustomerID
+WHERE C.FirstName = 'firstname1' AND C.LastName = 'lastname1';
+
+6) SELECT FirstName, LastName 
+FROM (SELECT C.FirstName as FirstName, C.LastName as LastName, SUM(OD.Quantity * B.UnitPrice) AS Amountpaid 
+FROM Books B, Order_details OD, Orders O, Customer C 
+WHERE OD.BookID = B.BookID AND O.OrderID = OD.OrderID AND C.CustomerID = O.CustomerID GROUP BY C.CustomerID HAVING Amountpaid < 80) as temporary;
+
+7) SELECT B.Title 
+FROM Books B, Supplier Sup 
+WHERE B.SupplierID = Sup.SupplierID AND Sup.CompanyName = 'supplier2';
+
+8) SELECT C.FirstName, C.LastName, SUM(OD.Quantity * B.UnitPrice) AS Totalamount_paid
+FROM Books B, Order_details OD, Orders O, Customer C  
+WHERE OD.BookID = B.BookID AND O.OrderID = OD.OrderID AND C.CustomerID = O.CustomerID GROUP BY C.CustomerID ORDER BY Total_Amount_paid DESC;
+
+9) SELECT B.Title, Ship.ShipperName 
+FROM Books B, Shipper Ship, Orders O, Order_details OD 
+WHERE B.BookID = OD.BookID AND OD.OrderID = O.OrderID AND O.ShipperID = Ship.ShipperID AND O.ShippedDate = "2016-08-04";
+
+10) SELECT Distinct B.Title 
+FROM Books B, Orders O, Order_details OD, Customer C 
+WHERE B.BookID = OD.BookID AND OD.OrderID = O.OrderID AND O.CustomerID = C.CustomerID AND C.FirstName = 'firstname1' AND C.LastName = 'lastname1' AND B.BookID in (SELECT B1.BookID
+FROM Books B1, Orders O1, Order_details OD1, Customer C1 WHERE B1.BookID = OD1.BookID AND OD1.OrderID = O1.OrderID AND O1.CustomerID = C1.CustomerID AND C1.FirstName='firstname4' AND C1.LastName='lastname4');
+
+11) SELECT B.Title 
+FROM Books B, Employee E, Orders O, Order_details OD 
+WHERE OD.BookID = B.BookID AND OD.OrderID = O.OrderID AND O.EmployeeID = E.EmployeeID AND E.FirstName = 'firstname6' AND LastName='lastname6';
+
+12) SELECT B.Title, OD.Quantity 
+FROM Books B, Order_details OD WHERE B.BookID = OD.BookID ORDER BY OD.Quantity ASC;
+
+13) SELECT FirstName, LastName 
+FROM (SELECT C.FirstName as FirstName, C.LastName as LastName, SUM(OD.Quantity) AS number_of_Books_Ordered 
+FROM Customer C, Orders O, Order_details OD 
+WHERE OD.OrderID = O.orderID AND O.CustomerID = C.CustomerID 
+GROUP BY C.CustomerID HAVING number_of_Books_Ordered >= 2) as Temp;
+
+14) SELECT C.FirstName, C.LastName, B.Title 
+FROM Customer C, Subjects Sub, Books B, Orders O, Order_details OD 
+WHERE O.OrderID = OD.OrderID AND B.BookID = OD.BookID AND O.CustomerID = C.CustomerID AND B.SubjectID = Sub.SubjectID AND (Sub.CategoryName = 'category3' OR Sub.CategoryName = 'category4');
+
+15) SELECT C.FirstName, C.LastName 
+FROM Orders O, Order_details OD, Customer C, Books B 
+WHERE O.OrderID = OD.OrderID AND O.CustomerID = C.CustomerID AND OD.BookID = B.BookID AND B.Author = 'author1';
+
+16) SELECT E.FirstName, E.LastName, SUM(B.UnitPrice * OD.Quantity) AS price_of_orders 
+FROM Books B, Employee E, Orders O, Order_details OD 
+WHERE O.OrderID = OD.OrderID AND B.BookID = OD.BookID AND O.EmployeeID = E.EmployeeID GROUP BY E.EmployeeID;
+
+17) SELECT B.Title, SUM(OD.Quantity) as TotalQuantity 
+FROM Books B
+JOIN Order_details OD ON B.BookID = OD.BookID
+JOIN Orders O ON O.OrderID = OD.OrderID
+WHERE (O.ShippedDate is null or O.ShippedDate > '2016-08-04') 
+GROUP BY B.Title;
+
+
+18) SELECT C.FirstName, C.LastName, SUM(OD.Quantity) AS Total_Books_Quantity 
+FROM Customer C, Orders O, Order_details OD 
+WHERE OD.OrderID = O.orderID AND O.CustomerID = C.CustomerID 
+GROUP BY C.CustomerID HAVING Total_Books_Quantity > 1 ORDER BY Total_Books_Quantity  DESC;
+
+19) SELECT C.FirstName, C.LastName, C.Phone, SUM(OD.Quantity) AS Total_Books_Quantity
+FROM Customer C, Orders O, Order_details OD 
+WHERE OD.OrderID = O.orderID AND O.CustomerID = C.CustomerID GROUP BY C.CustomerID HAVING Total_Books_Quantity >3;
